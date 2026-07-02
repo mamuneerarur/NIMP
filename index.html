@@ -8,10 +8,10 @@
   <style> body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: #f3f4f6; } </style>
 </head>
 <body class="p-4 md:p-8">
-  
+
   <script> 
     const ORG_NAME = "NIMP"; 
-    // നിങ്ങളുടെ ഗൂഗിൾ സ്ക്രിപ്റ്റ് ലിങ്ക് ഇവിടെ നൽകുക!
+    // 👇 താഴെ നിങ്ങളുടെ ഗൂഗിൾ സ്ക്രിപ്റ്റ് ലിങ്ക് നൽകാൻ മറക്കരുത്!
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxM3rvhFkmwuu7fRyItqF6lhHa26PHbmRI745Xm_dVKPziTaC4XBsZ4rkTat5QmeFOEw/exec"; 
   </script>
 
@@ -34,11 +34,27 @@
     <div id="member-section" class="hidden p-6">
       <h2 class="text-xl font-semibold mb-4 text-blue-800">സ്വാഗതം, <span id="member-welcome-name"></span></h2>
       <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200"><p class="text-gray-600 text-xs font-medium">മാസവരിസംഖ്യ</p><p class="text-xl font-bold text-blue-700 mt-1">₹<span id="m-commit">0</span></p></div>
-        <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200"><p class="text-gray-600 text-xs font-medium">മുൻ ബാലൻസ്</p><p class="text-xl font-bold text-yellow-700 mt-1">₹<span id="m-prev">0</span></p></div>
-        <div class="bg-green-50 p-4 rounded-lg border border-green-200"><p class="text-gray-600 text-xs font-medium">ആകെ വരിസംഖ്യ അടച്ചത്</p><p class="text-xl font-bold text-green-700 mt-1">₹<span id="m-paid">0</span></p></div>
-        <div class="bg-red-50 p-4 rounded-lg border border-red-200"><p class="text-gray-600 text-xs font-medium">വരിസംഖ്യ ബാലൻസ്</p><p class="text-xl font-bold text-red-700 mt-1">₹<span id="m-balance">0</span></p></div>
-        <div class="bg-purple-50 p-4 rounded-lg border border-purple-200"><p class="text-purple-800 text-xs font-bold">ആകെ സംഭാവനകൾ</p><p class="text-xl font-bold text-purple-700 mt-1">₹<span id="m-don-total">0</span></p></div>
+        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+          <p class="text-gray-600 text-xs font-medium">മാസവരിസംഖ്യ</p>
+          <p class="text-xl font-bold text-blue-700 mt-1">₹<span id="m-commit">0</span></p>
+        </div>
+        <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+          <p class="text-gray-600 text-xs font-medium">മുൻ ബാലൻസ്</p>
+          <p class="text-xl font-bold text-yellow-700 mt-1">₹<span id="m-prev">0</span></p>
+        </div>
+        <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+          <p class="text-gray-600 text-xs font-medium">ആകെ വരിസംഖ്യ അടച്ചത്</p>
+          <p class="text-xl font-bold text-green-700 mt-1">₹<span id="m-paid">0</span></p>
+        </div>
+        <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+          <p class="text-gray-600 text-xs font-medium">വരിസംഖ്യ ബാലൻസ്</p>
+          <p class="text-xl font-bold text-red-700 mt-1">₹<span id="m-balance">0</span></p>
+          <p class="text-[10px] text-gray-500 mt-1">(ജനുവരി 2026 മുതൽ ഇന്നുവരെ)</p>
+        </div>
+        <div class="bg-purple-50 p-4 rounded-lg border border-purple-200">
+          <p class="text-purple-800 text-xs font-bold">ആകെ സംഭാവനകൾ</p>
+          <p class="text-xl font-bold text-purple-700 mt-1">₹<span id="m-don-total">0</span></p>
+        </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
@@ -139,7 +155,6 @@
     document.getElementById('main-title').innerText = ORG_NAME + " - Management System";
     function showLoader(show) { document.getElementById('loader').classList.toggle('hidden', !show); }
 
-    // API Call Function (ഇതാണ് ഗൂഗിൾ ഷീറ്റുമായി ബന്ധിപ്പിക്കുന്നത്)
     async function callAPI(action, payload = {}) {
       payload.action = action;
       try {
@@ -176,7 +191,13 @@
       document.getElementById('m-prev').innerText = data.info.prevBalance;
       document.getElementById('m-paid').innerText = data.totalPaid;
       document.getElementById('m-don-total').innerText = data.totalDonation;
-      let bal = data.info.prevBalance + (data.info.commitment * 12) - data.totalPaid; 
+      
+      // 2026 ജനുവരി മുതൽ ഇന്നത്തെ മാസം വരെയുള്ള കണക്ക് ഓട്ടോമാറ്റിക് ആയി എടുക്കാൻ
+      const d = new Date();
+      const monthsPassed = ((d.getFullYear() - 2026) * 12) + (d.getMonth() + 1);
+      const activeMonths = monthsPassed > 0 ? monthsPassed : 0;
+      
+      let bal = data.info.prevBalance + (data.info.commitment * activeMonths) - data.totalPaid; 
       document.getElementById('m-balance').innerText = bal < 0 ? 0 : bal;
 
       let ph = "", dh = "";
