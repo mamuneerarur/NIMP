@@ -11,7 +11,7 @@
 
   <script> 
     const ORG_NAME = "NIMP"; 
-    // 👇 താഴെ നിങ്ങളുടെ ഗൂഗിൾ സ്ക്രിപ്റ്റ് ലിങ്ക് നൽകാൻ മറക്കരുത്!
+    // 👇 താഴെ നിങ്ങളുടെ ഗൂഗിൾ സ്ക്രിപ്റ്റ് ലിങ്ക് നൽകുക!
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxM3rvhFkmwuu7fRyItqF6lhHa26PHbmRI745Xm_dVKPziTaC4XBsZ4rkTat5QmeFOEw/exec"; 
   </script>
 
@@ -56,12 +56,12 @@
           <p class="text-xl font-bold text-purple-700 mt-1">₹<span id="m-don-total">0</span></p>
         </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div>
           <h3 class="text-lg font-bold text-gray-700 mb-3 border-b pb-2">വരിസംഖ്യ ചരിത്രം</h3>
           <div class="overflow-x-auto h-64 overflow-y-auto">
             <table class="w-full text-left border-collapse border border-gray-200 text-sm">
-              <thead class="sticky top-0 bg-gray-100"><tr><th class="p-2 border">വർഷം</th><th class="p-2 border">മാസം</th><th class="p-2 border">തുക</th><th class="p-2 border">തീയതി</th></tr></thead>
+              <thead class="sticky top-0 bg-gray-100"><tr><th class="p-2 border">വർഷം/മാസം</th><th class="p-2 border">തുക</th><th class="p-2 border">റെസീറ്റ് നമ്പർ</th><th class="p-2 border">തീയതി</th></tr></thead>
               <tbody id="member-history-table"></tbody>
             </table>
           </div>
@@ -95,7 +95,11 @@
             <label><input type="checkbox" class="month-chk" value="Sep"> Sep</label> <label><input type="checkbox" class="month-chk" value="Oct"> Oct</label>
             <label><input type="checkbox" class="month-chk" value="Nov"> Nov</label> <label><input type="checkbox" class="month-chk" value="Dec"> Dec</label>
           </div>
-          <input type="number" id="pay-amount" placeholder="ആകെ വരിസംഖ്യ തുക" class="w-full p-2 border rounded mb-3 bg-white text-gray-800">
+          <input type="number" id="pay-amount" placeholder="ആകെ തുക" class="w-full p-2 border rounded mb-3 bg-white text-gray-800">
+          
+          <!-- പുതിയ റെസീറ്റ് നമ്പർ ബോക്സ് -->
+          <input type="text" id="pay-receipt" placeholder="റെസീറ്റ് / വൗച്ചർ നമ്പർ (ഓപ്ഷണൽ)" class="w-full p-2 border rounded mb-3 bg-white text-gray-800">
+          
           <button onclick="submitPayment()" class="bg-green-600 text-white px-4 py-2 rounded font-semibold w-full">സേവ് ചെയ്യുക</button>
         </div>
 
@@ -192,7 +196,6 @@
       document.getElementById('m-paid').innerText = data.totalPaid;
       document.getElementById('m-don-total').innerText = data.totalDonation;
       
-      // 2026 ജനുവരി മുതൽ ഇന്നത്തെ മാസം വരെയുള്ള കണക്ക് ഓട്ടോമാറ്റിക് ആയി എടുക്കാൻ
       const d = new Date();
       const monthsPassed = ((d.getFullYear() - 2026) * 12) + (d.getMonth() + 1);
       const activeMonths = monthsPassed > 0 ? monthsPassed : 0;
@@ -201,8 +204,11 @@
       document.getElementById('m-balance').innerText = bal < 0 ? 0 : bal;
 
       let ph = "", dh = "";
-      data.history.forEach(p => ph += `<tr class="border-b"><td class="p-2">${p.year}</td><td class="p-2">${p.month}</td><td class="p-2 text-green-600 font-bold">₹${p.amount}</td><td class="p-2 text-xs">${p.date}</td></tr>`);
+      data.history.forEach(p => {
+        ph += `<tr class="border-b hover:bg-gray-50"><td class="p-2">${p.year} ${p.month}</td><td class="p-2 text-green-600 font-bold">₹${p.amount}</td><td class="p-2 text-gray-600 font-mono text-xs">${p.receipt}</td><td class="p-2 text-xs text-gray-500">${p.date}</td></tr>`;
+      });
       document.getElementById('member-history-table').innerHTML = ph || '<tr><td colspan="4" class="p-2 text-center text-gray-400">ചരിത്രം ഇല്ല</td></tr>';
+      
       data.donations.forEach(d => dh += `<tr class="border-b"><td class="p-2 text-purple-700 font-bold">₹${d.amount}</td><td class="p-2">${d.note}</td><td class="p-2 text-xs">${d.date}</td></tr>`);
       document.getElementById('member-donation-table').innerHTML = dh || '<tr><td colspan="3" class="p-2 text-center text-gray-400">സംഭാവനകൾ ഇല്ല</td></tr>';
     }
@@ -215,7 +221,7 @@
     function renderAdminTable(data) {
       let html = "";
       data.forEach(m => {
-        html += `<tr class="hover:bg-gray-50 border-b text-sm"><td class="p-3"><b>${m.name}</b><br><span class="text-xs text-gray-500">${m.mobile}</span></td><td class="p-3">₹${m.commitment}<br><span class="text-xs text-red-500">പഴയ ബാക്കി: ₹${m.prevBalance}</span></td><td class="p-3 text-green-600 font-bold">₹${m.totalPaid}</td><td class="p-3 text-purple-600 font-bold">₹${m.totalDonation}</td><td class="p-3"><button onclick="openEditModal('${m.mobile}')" class="bg-blue-500 text-white px-3 py-1 rounded">Edit</button></td></tr>`;
+        html += `<tr class="hover:bg-gray-50 border-b text-sm"><td class="p-3"><b>${m.name}</b><br><span class="text-xs text-gray-500">${m.mobile}</span></td><td class="p-3">₹${m.commitment}<br><span class="text-xs text-red-500">പഴയ ബാക്കി: ₹${m.prevBalance}</span></td><td class="p-3 text-green-600 font-bold">₹${m.totalPaid}</td><td class="p-3 text-purple-600 font-bold">₹${m.totalDonation}</td><td class="p-3"><button onclick="openEditModal('${m.mobile}')" class="bg-blue-500 text-white px-3 py-1 rounded shadow">Edit</button></td></tr>`;
       });
       document.getElementById('admin-main-table').innerHTML = html || '<tr><td colspan="5" class="p-4 text-center">ഡാറ്റ ഇല്ല!</td></tr>';
     }
@@ -226,11 +232,26 @@
     }
 
     async function submitPayment() {
-      const mobile = document.getElementById('pay-mobile').value.trim(), year = document.getElementById('pay-year').value.trim(), amount = document.getElementById('pay-amount').value.trim();
+      const mobile = document.getElementById('pay-mobile').value.trim();
+      const year = document.getElementById('pay-year').value.trim();
+      const amount = document.getElementById('pay-amount').value.trim();
+      const receipt = document.getElementById('pay-receipt').value.trim(); // റെസീറ്റ് നമ്പർ എടുക്കുന്നു
+      
       const monthsArray = Array.from(document.querySelectorAll('.month-chk:checked')).map(cb => cb.value);
-      if(!mobile || !year || !amount || monthsArray.length === 0) return alert("വിവരങ്ങൾ പൂർണ്ണമല്ല!");
-      showLoader(true); const res = await callAPI('recordPayment', { mobile, year, monthsArray, amount }); showLoader(false);
-      if(res.success) { alert(res.message); document.getElementById('pay-mobile').value = ""; document.getElementById('pay-amount').value = ""; document.querySelectorAll('.month-chk').forEach(cb => cb.checked = false); loadAdminDashboard(); }
+      if(!mobile || !year || !amount || monthsArray.length === 0) return alert("വിവരങ്ങൾ പൂർണ്ണമല്ല! മാസം ടിക്ക് ചെയ്യുക.");
+      
+      showLoader(true); 
+      const res = await callAPI('recordPayment', { mobile, year, monthsArray, amount, receipt }); 
+      showLoader(false);
+      
+      if(res.success) { 
+        alert(res.message); 
+        document.getElementById('pay-mobile').value = ""; 
+        document.getElementById('pay-amount').value = ""; 
+        document.getElementById('pay-receipt').value = ""; 
+        document.querySelectorAll('.month-chk').forEach(cb => cb.checked = false); 
+        loadAdminDashboard(); 
+      }
     }
 
     async function submitDonation() {
